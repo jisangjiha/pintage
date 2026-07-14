@@ -1,0 +1,184 @@
+# Pintage — DB Schema
+
+**서비스**: Pintage (빈티지샵 여행 커뮤니티)
+**상태**: MVP (Phase 1) 스키마 확정본
+**대상 DB**: 관계형 DB(PostgreSQL 기준으로 작성, MySQL 등 호환)
+**연동 문서**: prd.md
+**주요 결정**: 별점(rating) MVP 포함 · 후기 사진 별도 테이블로 분리 · 단일 카테고리 → 스타일 태그(다대다)
+
+---
+
+## 1. 설계 원칙
+
+- **관계는 컬럼이 아니라 테이블로** — "저장한 샵", "내가 쓴 글"처럼 개수가 늘어나는 관계는 별도 테이블(또는 연결 테이블)로 표현한다. 마이페이지는 테이블이 아니라 여러 테이블에서 조립되는 화면이다.
+- **UGC 우선** — 샵/후기/태그 연결은 모두 사용자가 생성. 위치는 Google Places 자동완성으로 입력받아 좌표(lat/lng)로 저장한다.
+- **후기(reviews)의 이중 역할** — 샵 상세페이지와 "후기 게시판" 탭이 같은 `reviews` 데이터를 공유한다(별도 후기 게시판 테이블 없음).
+- **PK 기본값**: UUID. (단순하게 가려면 `BIGINT` auto-increment로 대체 가능.)
+- **시간 컬럼**: `created_at`은 모든 테이블에 기본 포함, 수정 가능한 엔티티는 `updated_at`도 권장.
+
+---
+
+## 2. 테이블 목록 (MVP)
+
+| # | 테이블 | 역할 |
+|---|--------|------|
+| 1 | `users` | 구글 OAuth 사용자, 프로필 |
+| 2 | `shops` | 빈티지샵(위치·메타) |
+| 3 | `tags` | 스타일 태그 사전(큐레이션 목록) |
+| 4 | `shop_tags` | 샵 ↔ 태그 연결(다대다) |
+| 5 | `reviews` | 샵 후기(별점·본문). 샵 상세 + 후기 게시판 공용 |
+| 6 | `review_photos` | 후기 사진(후기 1 : 사진 N) |
+| 7 | `saves` | 저장/북마크(유저 ↔ 샵) |
+| 8 | `posts` | 자유 게시판 글 |
+
+---
+
+## 3. 테이블 상세
+
+### 3.1 `users`
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| id | UUID | PK | |
+| google_id | VARCHAR | UNIQUE, NOT NULL | 구글 OAuth 고유 식별자(sub). 동일인 판별 기준 |
+| email | VARCHAR | | |
+| nickname | VARCHAR | UNIQUE, NOT NULL | 별명. 중복·길이 검증 |
+| profile_image_url | VARCHAR | NULL | 프로필 이미지 |
+| created_at | TIMESTAMP | DEFAULT now() | |
+| updated_at | TIMESTAMP | NULL | |
+
+### 3.2 `shops`
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| id | UUID | PK | |
+| name | VARCHAR | NOT NULL | 샵 이름 |
+| google_place_id | VARCHAR | UNIQUE, NULL | Places 식별자. 중복 등록 감지에 사용 |
+| latitude | DOUBLE | NOT NULL | 지도 핀 좌표 |
+| longitude | DOUBLE | NOT NULL | 지도 핀 좌표 |
+| address | VARCHAR | NULL | 주소 |
+| price_range | VARCHAR | NULL | 가격대 (예: `저가` / `중가` / `고가`) |
+| hours | TEXT | NULL | 영업시간(자유 텍스트) |
+| description | TEXT | NULL | 한 줄 소개/설명 |
+| created_by | UUID | FK → users.id | 등록한 사용자 |
+| created_at | TIMESTAMP | DEFAULT now() | |
+
+> 카테고리 컬럼은 두지 않는다. 샵의 성격은 `shop_tags`(스타일 태그)로 표현한다.
+
+### 3.3 `tags`
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| id | UUID | PK | |
+| name | VARCHAR | UNIQUE, NOT NULL | 표시 이름 (예: `아메카지`) |
+| slug | VARCHAR | UNIQUE, NULL | URL/필터용 식별자 (예: `amekaji`) |
+| created_at | TIMESTAMP | DEFAULT now() | |
+
+> 태그는 운영자가 관리하는 **큐레이션 목록**이다. 사용자가 자유 입력하지 않고 이 목록에서 선택한다(표기 흔들림 방지 → 필터 신뢰성 확보). 시드 데이터는 §5 참고.
+
+### 3.4 `shop_tags` (연결 테이블)
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| shop_id | UUID | FK → shops.id | |
+| tag_id | UUID | FK → tags.id | |
+
+> **복합 PK** = (shop_id, tag_id). 한 샵에 같은 태그가 중복으로 붙는 것을 막는다. 다대다(샵 여러 태그, 태그 여러 샵)를 이 테이블 한 줄 = 한 쌍으로 표현한다.
+
+### 3.5 `reviews`
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| id | UUID | PK | |
+| shop_id | UUID | FK → shops.id | 어느 샵에 대한 후기인지 |
+| user_id | UUID | FK → users.id | 작성자 |
+| title | VARCHAR | NULL | 제목(게시판 탭 목록용) |
+| content | TEXT | NOT NULL | 후기 본문 |
+| rating | SMALLINT | NOT NULL, 1–5 | 별점 (MVP 포함) |
+| created_at | TIMESTAMP | DEFAULT now() | |
+| updated_at | TIMESTAMP | NULL | |
+
+> 샵 평균 별점은 저장하지 않고 `reviews`에서 집계(AVG)해서 표시한다.
+
+### 3.6 `review_photos`
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| id | UUID | PK | |
+| review_id | UUID | FK → reviews.id | 어느 후기의 사진인지 |
+| image_url | VARCHAR | NOT NULL | 이미지 URL |
+| sort_order | SMALLINT | DEFAULT 0 | 갤러리 표시 순서 |
+
+> 후기 1개에 사진 여러 장 → 사진 한 장 = 한 줄. 후기 삭제 시 연결 사진도 삭제(ON DELETE CASCADE 권장).
+
+### 3.7 `saves`
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| id | UUID | PK | |
+| user_id | UUID | FK → users.id | |
+| shop_id | UUID | FK → shops.id | |
+| created_at | TIMESTAMP | DEFAULT now() | |
+
+> **UNIQUE (user_id, shop_id)** — 같은 샵을 두 번 저장하는 것을 막는다. 저장/해제는 이 줄의 생성/삭제로 처리(토글).
+
+### 3.8 `posts`
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| id | UUID | PK | |
+| user_id | UUID | FK → users.id | 작성자 |
+| title | VARCHAR | NOT NULL | 제목 |
+| content | TEXT | NOT NULL | 본문 |
+| category | VARCHAR | NULL | 말머리 (예: `추천` / `질문`, 없으면 NULL) |
+| created_at | TIMESTAMP | DEFAULT now() | |
+| updated_at | TIMESTAMP | NULL | |
+
+---
+
+## 4. 관계 요약
+
+```
+users 1 ──< shops        (created_by : 등록)
+users 1 ──< reviews      (user_id : 작성)
+users 1 ──< posts        (user_id : 작성)
+users 1 ──< saves        (user_id : 저장)
+shops 1 ──< reviews      (shop_id : 후기 귀속)
+shops 1 ──< saves        (shop_id : 저장 대상)
+shops 1 ──< shop_tags >── 1 tags   (다대다 : 스타일 태그)
+reviews 1 ──< review_photos        (사진)
+```
+
+- `<` 표시가 "여러 개(N)" 쪽.
+- 마이페이지 = users(프로필) + saves(저장 샵) + reviews·posts(내 글) 조립.
+
+---
+
+## 5. 시드 데이터 — 스타일 태그(초안)
+
+초기 `tags` 목록 예시. 서비스 성격에 맞게 가감:
+
+`아메카지`, `워크웨어`, `밀리터리`, `페미닌`, `로맨틱`, `하이엔드/디자이너`, `스트릿`, `Y2K`, `스포티`, `미니멀`, `아방가르드`, `레트로(70·80s)`, `그런지`, `프레피`, `보헤미안`
+
+> 운영자가 관리. 신규 태그 추가는 운영 기능/수동으로 처리(1차).
+
+---
+
+## 6. Phase 2 확장 (지금은 만들지 않음, 자리만 기록)
+
+| 테이블 | 개요 |
+|--------|------|
+| `comments` | 댓글. user_id FK + (review_id FK NULL / post_id FK NULL) — 둘 중 하나에 귀속 |
+| `likes` | 좋아요. user_id + (review_id / post_id), UNIQUE로 중복 방지 |
+| `reports` | 신고. reporter_id, target_type, target_id, reason, status |
+
+> 모두 기존 테이블에 FK로 붙는 구조라, MVP 스키마를 건드리지 않고 나중에 추가 가능.
+
+---
+
+## 7. 인덱스 / 성능 메모
+
+- `shops(latitude, longitude)` — 지도 영역(경계 박스)으로 샵 조회 시 인덱스 필요. 확장 시 PostGIS 공간 인덱스 고려.
+- `reviews(shop_id)` — 샵 상세에서 후기 목록 조회.
+- `shop_tags(tag_id)` — 태그 필터로 샵 조회.
+- `saves(user_id, shop_id)` — UNIQUE 겸 조회 인덱스.
+
+---
+
+## 8. 미결정 / 확인 필요
+
+- `price_range` 표기 방식 확정(한글 등급 vs `$`/`$$`/`$$$`).
+- 샵 중복 등록 처리 규칙(`google_place_id` 일치 시 병합/안내) — PRD Open Questions와 연동.
+- 이미지 저장소(어디에 업로드하고 `image_url`에 무엇을 넣을지) 스택 결정 시 확정.
