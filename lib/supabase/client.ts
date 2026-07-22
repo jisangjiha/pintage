@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "@/lib/database.types";
 
 /**
  * 브라우저(클라이언트 컴포넌트)에서 쓰는 Supabase 클라이언트.
@@ -10,7 +11,7 @@ import { createBrowserClient } from "@supabase/ssr";
  * 대신 `lib/supabase/server.ts`의 `createClient()`를 사용할 것.
  */
 export function createClient() {
-  return createBrowserClient(
+  return createBrowserClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
   );
