@@ -2,32 +2,68 @@
 -- Pintage — 초기 스키마 (MVP / Phase 1)
 -- schema.md 를 PostgreSQL(Supabase) DDL 로 옮긴 것.
 --
--- 실행 방법(둘 중 하나):
---   A) Supabase 대시보드 → SQL Editor 에 이 파일 내용을 붙여넣고 Run  ← 가장 간단
---   B) Supabase CLI:  supabase db push   (또는 supabase migration up)
+-- 인증 모델(Phase 0 설계 확정):
+--   public.users.id = auth.users.id (Supabase Auth 프로필 1:1 연결).
+--   가입 시 트리거가 public.users 프로필 행을 자동 생성한다. google_id 컬럼은 제거
+--   (provider 정체성은 auth.users / auth.identities 가 보관).
 --
--- 특징: create ... if not exists / on conflict do nothing 로 작성해 재실행해도 안전.
--- 표기 메모: schema.md 의 TIMESTAMP 는 시간대 안전성을 위해 timestamptz 로 채택.
+-- 실행: supabase db push  (또는 대시보드 SQL Editor).
+-- RLS 정책과 Storage 버킷은 각각 별도 마이그레이션(_rls, _storage)에서 설정한다.
+-- 표기: schema.md 의 TIMESTAMP 는 시간대 안전성을 위해 timestamptz 로 채택.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 begin;
 
--- gen_random_uuid() 보장용 (PostgreSQL 13+ 에선 기본 제공되지만 방어적으로 활성화)
+-- gen_random_uuid() 보장용 (PostgreSQL 13+ 기본 제공이지만 방어적으로 활성화)
 create extension if not exists pgcrypto;
 
--- ── 1. users : 구글 OAuth 사용자 / 프로필 ────────────────────────────────────
--- 참고) 여기서는 schema.md 를 그대로 따라 google_id 를 식별자로 둔다.
---       (Supabase Auth 를 쓸 경우 id 를 auth.users(id) 와 연결하는 설계도 가능하지만,
---        그건 인증 로직을 붙일 때의 결정 사항이라 scaffold 단계에선 문서 그대로 둔다.)
+-- ── 1. users : 프로필 (auth.users 에 1:1 연결) ───────────────────────────────
 create table if not exists public.users (
-  id                uuid        primary key default gen_random_uuid(),
-  google_id         varchar     not null unique,          -- 구글 OAuth sub (동일인 판별)
+  id                uuid        primary key references auth.users(id) on delete cascade,
   email             varchar,
-  nickname          varchar     not null unique,          -- 별명(중복·길이 검증은 앱에서)
+  nickname          varchar     not null unique,          -- 별명(중복·길이 검증은 앱 + unique)
   profile_image_url varchar,
   created_at        timestamptz not null default now(),
   updated_at        timestamptz
 );
+
+-- 가입 시 프로필 자동 생성.
+--   nickname 기본값 = 구글 표시이름(name/full_name) → 없으면 email 앞부분.
+--   유니크 충돌 시 짧은 접미사(-1, -2 …)를 붙인다. 이후 마이페이지에서 변경 가능.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  base_nick  text;
+  final_nick text;
+  suffix     int := 0;
+begin
+  base_nick := coalesce(
+    nullif(new.raw_user_meta_data->>'name', ''),
+    nullif(new.raw_user_meta_data->>'full_name', ''),
+    nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+    'user'
+  );
+  final_nick := left(base_nick, 20);
+
+  while exists (select 1 from public.users where nickname = final_nick) loop
+    suffix := suffix + 1;
+    final_nick := left(base_nick, 16) || '-' || suffix::text;
+  end loop;
+
+  insert into public.users (id, email, nickname)
+  values (new.id, new.email, final_nick);
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
 
 -- ── 2. shops : 빈티지샵(위치·메타) ───────────────────────────────────────────
 create table if not exists public.shops (
@@ -102,9 +138,9 @@ create table if not exists public.posts (
 );
 
 -- ── 인덱스 (schema.md §7) ───────────────────────────────────────────────────
-create index if not exists idx_shops_lat_lng   on public.shops (latitude, longitude);   -- 지도 경계박스 조회
-create index if not exists idx_reviews_shop_id on public.reviews (shop_id);              -- 샵 상세 후기 목록
-create index if not exists idx_shop_tags_tag_id on public.shop_tags (tag_id);            -- 태그 필터
+create index if not exists idx_shops_lat_lng    on public.shops (latitude, longitude);   -- 지도 경계박스 조회
+create index if not exists idx_reviews_shop_id  on public.reviews (shop_id);              -- 샵 상세 후기 목록
+create index if not exists idx_shop_tags_tag_id on public.shop_tags (tag_id);             -- 태그 필터
 -- saves(user_id, shop_id) 는 위 unique 제약이 인덱스를 겸함.
 
 -- ── 시드: 스타일 태그(초안, schema.md §5) ───────────────────────────────────
@@ -127,17 +163,3 @@ insert into public.tags (name, slug) values
 on conflict (name) do nothing;
 
 commit;
-
--- ─────────────────────────────────────────────────────────────────────────────
--- TODO (배포/운영 전 반드시): Row Level Security(RLS)
---   Supabase 는 anon/authenticated 역할로 접근하므로, 운영 전에 각 테이블에
---   RLS 를 켜고 정책을 정의해야 한다. 지금은 scaffold 단계라 켜지 않았다
---   (켠 채 정책이 없으면 모든 접근이 막혀 초기 개발이 불편하기 때문).
---
---   예시(로그인 로직을 붙일 때 실제 정책으로 교체):
---     alter table public.shops enable row level security;
---     create policy "shops are readable by everyone"
---       on public.shops for select using (true);
---     create policy "authenticated users can insert shops"
---       on public.shops for insert to authenticated with check (true);
--- ─────────────────────────────────────────────────────────────────────────────
