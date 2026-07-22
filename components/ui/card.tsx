@@ -1,20 +1,58 @@
 import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Card — design-tokens.md 「카드」 스펙.
+ * padding 32px · radius 32px(rounded-xl) · shadow-md.
+ * - variant="default" : 흰 배경 + 1.5px 헤어라인 보더
+ * - variant="outlined": 스티커 — 2.5px 잉크 아웃라인 + 하드 오프셋 그림자(shadow-pop)
+ * - tone=<색>         : 틴트 톤 배경(보더 없음). outlined 와 조합 시 잉크 아웃라인 유지.
+ */
+const cardVariants = cva(
+  "group/card flex flex-col gap-6 rounded-xl p-8 text-card-foreground",
+  {
+    variants: {
+      variant: {
+        default: "border-[1.5px] border-ink-100 shadow-md",
+        outlined: "border-[2.5px] border-ink-900 shadow-pop",
+      },
+      tone: {
+        none: "bg-card",
+        green: "bg-primary-tint",
+        yellow: "bg-yellow-tint",
+        coral: "bg-coral-tint",
+        sky: "bg-sky-tint",
+        lilac: "bg-lilac-tint",
+        mint: "bg-mint-tint",
+        paper: "bg-paper-2",
+      },
+    },
+    compoundVariants: [
+      // 틴트 톤 + default: 보더 제거 (스펙: 틴트 카드는 테두리 없음)
+      { variant: "default", tone: "green", class: "border-transparent" },
+      { variant: "default", tone: "yellow", class: "border-transparent" },
+      { variant: "default", tone: "coral", class: "border-transparent" },
+      { variant: "default", tone: "sky", class: "border-transparent" },
+      { variant: "default", tone: "lilac", class: "border-transparent" },
+      { variant: "default", tone: "mint", class: "border-transparent" },
+      { variant: "default", tone: "paper", class: "border-transparent" },
+    ],
+    defaultVariants: { variant: "default", tone: "none" },
+  }
+)
+
 function Card({
   className,
-  size = "default",
+  variant,
+  tone,
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
   return (
     <div
       data-slot="card"
-      data-size={size}
-      className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
-        className
-      )}
+      className={cn(cardVariants({ variant, tone }), className)}
       {...props}
     />
   )
@@ -25,7 +63,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
+        "flex flex-col gap-1.5 has-data-[slot=card-action]:grid has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-action]:items-start",
         className
       )}
       {...props}
@@ -38,7 +76,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
+        "font-heading text-[19px] leading-snug font-bold text-ink-900",
         className
       )}
       {...props}
@@ -50,7 +88,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-body-sm text-muted-foreground", className)}
       {...props}
     />
   )
@@ -60,10 +98,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-action"
-      className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-        className
-      )}
+      className={cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className)}
       {...props}
     />
   )
@@ -71,11 +106,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
 
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="card-content"
-      className={cn("px-(--card-spacing)", className)}
-      {...props}
-    />
+    <div data-slot="card-content" className={cn("text-body-sm", className)} {...props} />
   )
 }
 
@@ -83,10 +114,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-footer"
-      className={cn(
-        "flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)",
-        className
-      )}
+      className={cn("flex items-center gap-3", className)}
       {...props}
     />
   )
@@ -100,4 +128,5 @@ export {
   CardAction,
   CardDescription,
   CardContent,
+  cardVariants,
 }
