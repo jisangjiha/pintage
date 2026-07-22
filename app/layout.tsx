@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
+import { SiteHeader } from "@/components/site-header";
 import { pretendard, barrio, kirang } from "./fonts";
 import "./globals.css";
 
@@ -19,6 +20,7 @@ export default function RootLayout({
       className={`${pretendard.variable} ${barrio.variable} ${kirang.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <SiteHeader />
         {children}
         <Toaster />
       </body>
