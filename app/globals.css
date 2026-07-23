@@ -30,17 +30,22 @@
   --ink-100: #d9d5c6; /* 기본 헤어라인 보더 */
 
   /* Accent + 틴트 */
-  --yellow: #ffdd4e; --yellow-tint: #fdf2b6;
-  --coral: #ec6f5b;  --coral-tint: #fad6cf;
-  --sky: #5b93ee;    --sky-tint: #d5e3fb;
-  --lilac: #d8c4ee;  --lilac-tint: #ece2f7;
-  --mint: #97e0b6;   --mint-tint: #d9f3e5;
+  --yellow: #ffdd4e;
+  --yellow-tint: #fdf2b6;
+  --coral: #ec6f5b;
+  --coral-tint: #fad6cf;
+  --sky: #5b93ee;
+  --sky-tint: #d5e3fb;
+  --lilac: #d8c4ee;
+  --lilac-tint: #ece2f7;
+  --mint: #97e0b6;
+  --mint-tint: #d9f3e5;
   --peach: #f4c8a3;
   --pink: #f2c4d6;
 
   /* Background / Surface */
-  --paper: #f6f3e7;        /* 페이지 전체(웜 크림 페이퍼) */
-  --paper-2: #efeada;      /* recessed · alt 섹션 */
+  --paper: #f6f3e7; /* 페이지 전체(웜 크림 페이퍼) */
+  --paper-2: #efeada; /* recessed · alt 섹션 */
   --surface-card: #ffffff; /* 카드 배경 */
 
   /* 상태색 (Semantic) */
@@ -51,31 +56,50 @@
   --focus-ring: color-mix(in srgb, var(--sky) 55%, transparent);
 
   /* 간격 (4px 기준) — Tailwind 기본 4px 스케일(p-1…)과 정렬. var(--sp-*)로도 사용 가능. */
-  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
-  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  --sp-10: 128px;
   --container: 1200px;
   --container-narrow: 760px;
 
   /* 모서리 */
-  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-xl: 32px; --r-blob: 48px; --r-pill: 999px;
-  --bw: 1.5px;       /* 기본 보더 두께 */
-  --bw-bold: 2.5px;  /* 청키 아웃라인 */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-xl: 32px;
+  --r-blob: 48px;
+  --r-pill: 999px;
+  --bw: 1.5px; /* 기본 보더 두께 */
+  --bw-bold: 2.5px; /* 청키 아웃라인 */
 
   /* 그림자 */
   --shadow-sm: 0 1px 2px rgba(36, 35, 30, 0.06);
   --shadow-md: 0 6px 18px rgba(36, 35, 30, 0.08); /* 카드 기본 */
   --shadow-lg: 0 18px 44px rgba(36, 35, 30, 0.1);
-  --shadow-pop: 4px 4px 0 var(--ink-900);         /* 스티커 하드 오프셋 */
-  --shadow-pop-lg: 6px 6px 0 var(--ink-900);      /* hover */
-  --shadow-pop-sm: 2px 2px 0 var(--ink-900);      /* press */
+  --shadow-pop: 4px 4px 0 var(--ink-900); /* 스티커 하드 오프셋 */
+  --shadow-pop-lg: 6px 6px 0 var(--ink-900); /* hover */
+  --shadow-pop-sm: 2px 2px 0 var(--ink-900); /* press */
 
   /* 모션 */
-  --dur-fast: 120ms; --dur-med: 220ms; --dur-slow: 380ms;
+  --dur-fast: 120ms;
+  --dur-med: 220ms;
+  --dur-slow: 380ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* z-index 단계 (Leaflet 기본 pane 고려) */
-  --z-map: 0; --z-pin: 600; --z-panel: 800; --z-modal: 1000; --z-toast: 1100;
+  --z-map: 0;
+  --z-pin: 600;
+  --z-panel: 800;
+  --z-modal: 1000;
+  --z-toast: 1100;
 
   /* ── shadcn/ui 시맨틱 변수 → 위 토큰에 매핑 (버튼·인풋·카드가 자동으로 우리 디자인을 따름) ── */
   --radius: var(--r-md); /* 기본 반경 = 인풋(14px) */
@@ -91,7 +115,9 @@
   --secondary-foreground: var(--ink-900);
   --muted: var(--paper-2);
   --muted-foreground: var(--ink-500);
-  --accent: var(--paper-2); /* subtle hover 배경 (코랄 CTA 는 별도 accent 변형/ bg-coral 로 표현) */
+  --accent: var(
+    --paper-2
+  ); /* subtle hover 배경 (코랄 CTA 는 별도 accent 변형/ bg-coral 로 표현) */
   --accent-foreground: var(--ink-900);
   --destructive: var(--danger);
   --border: var(--ink-100);
@@ -117,11 +143,16 @@
    ───────────────────────────────────────────────────────────────────────── */
 @theme inline {
   /* 폰트 (app/fonts.ts 의 next/font 변수) */
-  --font-sans: var(--font-pretendard), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-sans:
+    var(--font-pretendard), "Apple SD Gothic Neo", "Malgun Gothic", system-ui,
+    sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, monospace;
-  --font-display-en: var(--font-barrio), ui-sans-serif, system-ui, cursive; /* font-display-en */
-  --font-display-ko: var(--font-kirang), "Apple SD Gothic Neo", sans-serif; /* font-display-ko */
+  --font-mono:
+    "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, monospace;
+  --font-display-en:
+    var(--font-barrio), ui-sans-serif, system-ui, cursive; /* font-display-en */
+  --font-display-ko:
+    var(--font-kirang), "Apple SD Gothic Neo", sans-serif; /* font-display-ko */
 
   /* 타이포 단계 (데스크톱 ≥768px 기준값) — text-display, text-h1 … text-caption */
   --text-display: 76px;
@@ -257,15 +288,96 @@
   }
 
   /* 시맨틱 헤딩 기본값 (유틸 text-h1 등으로 개별 오버라이드 가능) */
-  h1 { @apply text-h1; }
-  h2 { @apply text-h2; }
-  h3 { @apply text-h3; }
-  h4 { @apply text-h4; }
+  h1 {
+    @apply text-h1;
+  }
+  h2 {
+    @apply text-h2;
+  }
+  h3 {
+    @apply text-h3;
+  }
+  h4 {
+    @apply text-h4;
+  }
 
   /* 반응형 스케일 — 단일 브레이크포인트 768px (design-tokens.md §2) */
   @media (max-width: 767px) {
-    h1 { font-size: 36px; line-height: 1.08; }
-    h2 { font-size: 28px; line-height: 1.2; }
-    h3 { font-size: 22px; line-height: 1.25; }
+    h1 {
+      font-size: 36px;
+      line-height: 1.08;
+    }
+    h2 {
+      font-size: 28px;
+      line-height: 1.2;
+    }
+    h3 {
+      font-size: 22px;
+      line-height: 1.25;
+    }
+  }
+
+  /* 버튼 기본 커서 — 포인터 (disabled 제외) */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Modal — 화면 전체를 덮는 백드롭 + 상단 정중앙에 뜨는 패널
+   구조: <div class="modal-overlay"><div class="modal-panel + cardVariants">…</div></div>
+   ───────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* 백드롭(어둡게) + 패널 정렬 컨테이너 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    justify-content: center; /* 가로 정중앙 */
+    align-items: flex-start; /* 세로 맨 위 */
+    padding: 24vh var(--sp-4) var(--sp-6); /* 위쪽을 크게 비워 카드를 화면 중앙 아래로 · 좌우 16px · 아래 32px */
+    overflow-y: auto; /* 패널이 화면보다 길면 스크롤 */
+    background: color-mix(in srgb, var(--ink-900) 45%, transparent);
+    animation: modal-overlay-in var(--dur-med) var(--ease-out);
+  }
+
+  /* 실제 카드 패널 — cardVariants(outlined)와 함께 사용, 폭만 제한 */
+  .modal-panel {
+    width: min(100%, 420px);
+    text-align: center;
+    animation: modal-panel-in var(--dur-med) var(--ease-bounce);
+  }
+}
+
+@keyframes modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Leaflet 격리 — Leaflet 기본 CSS 는 컨트롤 컨테이너에 z-index:1000 을 주는데,
+   지도 컨테이너가 스태킹 컨텍스트를 안 만들면 이 값이 root 로 새어나와
+   --z-modal(1000) 과 충돌한다. 지도를 자체 스태킹 컨텍스트로 가두어(=isolate)
+   내부 z-index 가 지도 밖(패널·모달·토스트 밴드)을 침범하지 못하게 한다.
+   ───────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .leaflet-container {
+    isolation: isolate;
   }
 }

@@ -1,7 +1,7 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 /**
  * Button — design-tokens.md 「버튼」 스펙.
@@ -22,6 +22,9 @@ const buttonVariants = cva(
         // 흰 배경 + 잉크 아웃라인 (그림자 없음, hover 시 paper-2)
         secondary:
           "border-ink-900 bg-surface text-ink-900 hover:-translate-x-px hover:-translate-y-px hover:bg-paper-2",
+        // 흰 배경 + 하드 오프셋 그림자
+        secondary2:
+          "border-ink-900 bg-surface text-ink-900 shadow-pop hover:-translate-x-px hover:-translate-y-px hover:shadow-pop-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-pop-sm",
         // 투명 (hover 시 paper-2)
         ghost:
           "border-transparent bg-transparent text-ink-900 hover:-translate-x-px hover:-translate-y-px hover:bg-paper-2",
@@ -46,8 +49,8 @@ const buttonVariants = cva(
       variant: "primary",
       size: "md",
     },
-  }
-)
+  },
+);
 
 function Button({
   className,
@@ -61,7 +64,7 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
-  )
+  );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };
