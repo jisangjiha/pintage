@@ -28,6 +28,7 @@ export default async function BoardPage() {
         {posts?.map((post) => (
           <BoardCard
             key={post.id}
+            id={post.id}
             title={post.title}
             content={post.content}
             category={post.category}
