@@ -1,0 +1,363 @@
+{
+  "version": "2.14",
+  "children": [],
+  "themes": {
+    "device": [
+      "desktop",
+      "mobile"
+    ]
+  },
+  "variables": {
+    "green": {
+      "type": "color",
+      "value": "#86cc5e"
+    },
+    "green-ink": {
+      "type": "color",
+      "value": "#3f7a24"
+    },
+    "green-tint": {
+      "type": "color",
+      "value": "#dcf0cc"
+    },
+    "ink-900": {
+      "type": "color",
+      "value": "#24231e"
+    },
+    "ink-700": {
+      "type": "color",
+      "value": "#46443c"
+    },
+    "ink-500": {
+      "type": "color",
+      "value": "#6d6a5e"
+    },
+    "ink-300": {
+      "type": "color",
+      "value": "#a7a394"
+    },
+    "ink-100": {
+      "type": "color",
+      "value": "#d9d5c6"
+    },
+    "yellow": {
+      "type": "color",
+      "value": "#ffdd4e"
+    },
+    "yellow-tint": {
+      "type": "color",
+      "value": "#fdf2b6"
+    },
+    "coral": {
+      "type": "color",
+      "value": "#ec6f5b"
+    },
+    "coral-tint": {
+      "type": "color",
+      "value": "#fad6cf"
+    },
+    "sky": {
+      "type": "color",
+      "value": "#5b93ee"
+    },
+    "sky-tint": {
+      "type": "color",
+      "value": "#d5e3fb"
+    },
+    "lilac": {
+      "type": "color",
+      "value": "#d8c4ee"
+    },
+    "lilac-tint": {
+      "type": "color",
+      "value": "#ece2f7"
+    },
+    "mint": {
+      "type": "color",
+      "value": "#97e0b6"
+    },
+    "mint-tint": {
+      "type": "color",
+      "value": "#d9f3e5"
+    },
+    "peach": {
+      "type": "color",
+      "value": "#f4c8a3"
+    },
+    "pink": {
+      "type": "color",
+      "value": "#f2c4d6"
+    },
+    "paper": {
+      "type": "color",
+      "value": "#f6f3e7"
+    },
+    "paper-2": {
+      "type": "color",
+      "value": "#efeada"
+    },
+    "surface-card": {
+      "type": "color",
+      "value": "#ffffff"
+    },
+    "success": {
+      "type": "color",
+      "value": "#4faa4d"
+    },
+    "danger": {
+      "type": "color",
+      "value": "#d8503f"
+    },
+    "warning": {
+      "type": "color",
+      "value": "#e8a63a"
+    },
+    "info": {
+      "type": "color",
+      "value": "#5b93ee"
+    },
+    "fs-display": {
+      "type": "number",
+      "value": [
+        {
+          "value": 76,
+          "theme": {
+            "device": "desktop"
+          }
+        },
+        {
+          "value": 48,
+          "theme": {
+            "device": "mobile"
+          }
+        }
+      ]
+    },
+    "fs-h1": {
+      "type": "number",
+      "value": [
+        {
+          "value": 52,
+          "theme": {
+            "device": "desktop"
+          }
+        },
+        {
+          "value": 36,
+          "theme": {
+            "device": "mobile"
+          }
+        }
+      ]
+    },
+    "fs-h2": {
+      "type": "number",
+      "value": [
+        {
+          "value": 38,
+          "theme": {
+            "device": "desktop"
+          }
+        },
+        {
+          "value": 28,
+          "theme": {
+            "device": "mobile"
+          }
+        }
+      ]
+    },
+    "fs-h3": {
+      "type": "number",
+      "value": [
+        {
+          "value": 28,
+          "theme": {
+            "device": "desktop"
+          }
+        },
+        {
+          "value": 22,
+          "theme": {
+            "device": "mobile"
+          }
+        }
+      ]
+    },
+    "fs-h4": {
+      "type": "number",
+      "value": 22
+    },
+    "fs-lg": {
+      "type": "number",
+      "value": 19
+    },
+    "fs-body": {
+      "type": "number",
+      "value": 16
+    },
+    "fs-sm": {
+      "type": "number",
+      "value": 14
+    },
+    "fs-xs": {
+      "type": "number",
+      "value": 12
+    },
+    "lh-display": {
+      "type": "number",
+      "value": 1.04
+    },
+    "lh-h1": {
+      "type": "number",
+      "value": [
+        {
+          "value": 1.04,
+          "theme": {
+            "device": "desktop"
+          }
+        },
+        {
+          "value": 1.08,
+          "theme": {
+            "device": "mobile"
+          }
+        }
+      ]
+    },
+    "lh-h3": {
+      "type": "number",
+      "value": [
+        {
+          "value": 1.2,
+          "theme": {
+            "device": "desktop"
+          }
+        },
+        {
+          "value": 1.25,
+          "theme": {
+            "device": "mobile"
+          }
+        }
+      ]
+    },
+    "lh-snug": {
+      "type": "number",
+      "value": 1.2
+    },
+    "lh-normal": {
+      "type": "number",
+      "value": 1.55
+    },
+    "lh-caption": {
+      "type": "number",
+      "value": 1.4
+    },
+    "lh-none": {
+      "type": "number",
+      "value": 1
+    },
+    "fw-regular": {
+      "type": "string",
+      "value": "400"
+    },
+    "fw-medium": {
+      "type": "string",
+      "value": "500"
+    },
+    "fw-semibold": {
+      "type": "string",
+      "value": "600"
+    },
+    "fw-bold": {
+      "type": "string",
+      "value": "700"
+    },
+    "fw-black": {
+      "type": "string",
+      "value": "800"
+    },
+    "sp-1": {
+      "type": "number",
+      "value": 4
+    },
+    "sp-2": {
+      "type": "number",
+      "value": 8
+    },
+    "sp-3": {
+      "type": "number",
+      "value": 12
+    },
+    "sp-4": {
+      "type": "number",
+      "value": 16
+    },
+    "sp-5": {
+      "type": "number",
+      "value": 24
+    },
+    "sp-6": {
+      "type": "number",
+      "value": 32
+    },
+    "sp-7": {
+      "type": "number",
+      "value": 48
+    },
+    "sp-8": {
+      "type": "number",
+      "value": 64
+    },
+    "sp-9": {
+      "type": "number",
+      "value": 96
+    },
+    "sp-10": {
+      "type": "number",
+      "value": 128
+    },
+    "r-sm": {
+      "type": "number",
+      "value": 8
+    },
+    "r-md": {
+      "type": "number",
+      "value": 14
+    },
+    "r-lg": {
+      "type": "number",
+      "value": 22
+    },
+    "r-xl": {
+      "type": "number",
+      "value": 32
+    },
+    "r-blob": {
+      "type": "number",
+      "value": 48
+    },
+    "r-pill": {
+      "type": "number",
+      "value": 999
+    },
+    "bw": {
+      "type": "number",
+      "value": 1.5
+    },
+    "bw-bold": {
+      "type": "number",
+      "value": 2.5
+    },
+    "container": {
+      "type": "number",
+      "value": 1200
+    },
+    "container-narrow": {
+      "type": "number",
+      "value": 760
+    }
+  },
+  "fileToken": "9dbd27d8-e49f-4ee5-93eb-46198625060e"
+}
