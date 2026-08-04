@@ -6,7 +6,7 @@ import { XIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /**
- * 태그 칩 (스타일 태그) — design-tokens.md 「태그 칩」 스펙.
+ * 태그 칩 (스타일 태그) — docs/design-tokens.md 「태그 칩」 스펙.
  * 높이 29px(패딩 6/13 + lh 1) · radius 999px(pill) · 14px / weight 600.
  * - 기본        : 흰 배경 · ink-700 글자 · 1.5px 헤어라인
  * - active      : 그린 배경 · 잉크 글자 · 1.5px 잉크 보더

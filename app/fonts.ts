@@ -1,7 +1,7 @@
 import localFont from "next/font/local";
 
 /**
- * 폰트 (design-tokens.md §2) — 모두 프로젝트에 번들(app/fonts/)해 next/font/local 로 로드.
+ * 폰트 (docs/design-tokens.md §2) — 모두 프로젝트에 번들(app/fonts/)해 next/font/local 로 로드.
  * 빌드/런타임에 외부 CDN·Google Fonts 네트워크 의존이 없어 오프라인에서도 동일하게 동작한다.
  * 각 폰트는 CSS 변수로 노출되고 globals.css 의 @theme 에서 --font-* 로 매핑된다.
  */

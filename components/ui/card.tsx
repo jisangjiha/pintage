@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 /**
- * Card — design-tokens.md 「카드」 스펙.
+ * Card — docs/design-tokens.md 「카드」 스펙.
  * padding 32px · radius 32px(rounded-xl) · shadow-md.
  * - variant="default" : 흰 배경 + 1.5px 헤어라인 보더
  * - variant="outlined": 스티커 — 2.5px 잉크 아웃라인 + 하드 오프셋 그림자(shadow-pop)

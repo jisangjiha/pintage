@@ -43,17 +43,17 @@
 - **`id`를 직접 지정하지 않는다.** Pencil이 생성한 ID를 반환값으로 받아 쓴다
 - **`batch_design` 스코프는 호출마다 초기화된다.** 다음 호출에서 쓸 값은 `const`/`let` 없이 `myNode = Insert(...)` 로 선언
 - **다크모드 없음.** 라이트 전용
-- **소스 오브 트루스 우선순위**: `components/**/*.tsx` 코드 > `app/globals.css` > `design-tokens.md`. 문서와 코드가 다르면 **코드를 따르고**, 차이를 `docs/pencil-handoff.md`에 기록한다
+- **소스 오브 트루스 우선순위**: `components/**/*.tsx` 코드 > `app/globals.css` > `docs/design-tokens.md`. 문서와 코드가 다르면 **코드를 따르고**, 차이를 `docs/pencil-handoff.md`에 기록한다
 
 **참조 소스 파일 (읽기 전용)**
 - `app/globals.css` — 원시 토큰 `:root` 블록 (1–140행)
-- `design-tokens.md` — 토큰 설명 및 컴포넌트 스펙
+- `docs/design-tokens.md` — 토큰 설명 및 컴포넌트 스펙
 - `components/ui/button.tsx` — 버튼 변형 8종 · 크기 4종
 - `components/ui/input.tsx`, `components/ui/label.tsx`, `components/ui/card.tsx`
 - `components/tag-chip.tsx`, `components/map/pin.tsx`
 - `app/design/page.tsx` — 렌더된 결과 (`localhost:3000/design`)
 - `Pintage Wireframes.pdf` — 화면 레이아웃 (1920×3699, 1페이지)
-- `prd.md` — 화면·기능 요구사항
+- `docs/prd.md` — 화면·기능 요구사항
 
 ---
 
@@ -276,7 +276,7 @@ git commit -m "design: Pencil 변수 등록 (토큰 이식 + device 테마 축)"
 - Produces: 변수 `font-body`, `font-display-en`, `font-display-ko` (모두 `type: "string"`). 이후 모든 텍스트 노드가 `fontFamily: "$font-body"` 등으로 참조한다.
 - Produces: `docs/pencil-handoff.md` — 이후 태스크가 코드↔시안 차이를 계속 append 하는 파일
 
-**배경:** `design-tokens.md` 는 본문 폰트로 Pretendard Variable을 지정하지만 Pretendard는 Google Fonts에 없다. Pencil은 "All Google fonts are available" 이라고만 안내하므로 실제 사용 가능 여부를 확인해야 한다.
+**배경:** `docs/design-tokens.md` 는 본문 폰트로 Pretendard Variable을 지정하지만 Pretendard는 Google Fonts에 없다. Pencil은 "All Google fonts are available" 이라고만 안내하므로 실제 사용 가능 여부를 확인해야 한다.
 
 ---
 
@@ -353,7 +353,7 @@ Delete("<fontProbe의 ID>")
 | 영문 디스플레이 | Barrio | Barrio | 동일 |
 | 한글 디스플레이 | BM Kirang Haerang | Kirang Haerang | Google Fonts판. 배민 배포판과 미세한 차이 가능 |
 
-> 자간·크기·굵기 스펙은 `design-tokens.md` 가 소스 오브 트루스다. 시안의 폰트 대체는 구현에 영향을 주지 않는다.
+> 자간·크기·굵기 스펙은 `docs/design-tokens.md` 가 소스 오브 트루스다. 시안의 폰트 대체는 구현에 영향을 주지 않는다.
 
 ## 2. 자간(letterSpacing) 단위
 
@@ -371,9 +371,9 @@ Pencil의 `letterSpacing` 단위 실측 결과: **`<px | em 배수>`**
 
 ## 4. 코드 ↔ 문서 차이
 
-작업 중 발견한 `design-tokens.md` 와 실제 코드의 불일치.
+작업 중 발견한 `docs/design-tokens.md` 와 실제 코드의 불일치.
 
-| 항목 | `design-tokens.md` | 코드 | 시안이 따른 것 |
+| 항목 | `docs/design-tokens.md` | 코드 | 시안이 따른 것 |
 |---|---|---|---|
 | (각 태스크에서 append) | | | |
 
@@ -518,7 +518,7 @@ git commit -m "design: Foundations 시트 (컬러 스와치 + 타입 스케일)"
 
 **Files:**
 - Create: `docs/pencil-component-inventory.md`
-- Read: `Pintage Wireframes.pdf`, `components/**/*.tsx`, `prd.md`
+- Read: `Pintage Wireframes.pdf`, `components/**/*.tsx`, `docs/prd.md`
 
 **Interfaces:**
 - Produces: `docs/pencil-component-inventory.md` — **Task 5 이후 모든 컴포넌트 태스크의 작업 지시서.** 각 항목은 이름·층(L1/L2/L3)·변형·상태·크기·의존 컴포넌트·출처 화면을 갖는다.
@@ -554,7 +554,7 @@ pdftoppm -png -r 110 "Pintage Wireframes.pdf" /tmp/pintage-wf
 - `components/tag-chip.tsx`, `components/map/pin.tsx`
 - `components/site-header.tsx`, `components/board-card.tsx`, `components/write-button.tsx`, `components/login-button.tsx`
 
-`design-tokens.md` 는 버튼 변형을 4종으로만 적고 있다. **코드의 8종이 맞다.** 이 차이를 `docs/pencil-handoff.md` 의 "코드 ↔ 문서 차이" 표에 기록한다.
+`docs/design-tokens.md` 는 버튼 변형을 4종으로만 적고 있다. **코드의 8종이 맞다.** 이 차이를 `docs/pencil-handoff.md` 의 "코드 ↔ 문서 차이" 표에 기록한다.
 
 - [ ] **Step 5: 인벤토리 문서 작성**
 
@@ -618,7 +618,7 @@ git commit -m "docs: Pencil 컴포넌트 인벤토리 (와이어프레임 전 �
 - Consumes: Task 1·2 변수, Task 4 인벤토리
 - Produces: reusable 노드 `Button` (ID를 이후 태스크가 `ref` 로 참조). 내부 텍스트 노드 이름은 `라벨` — 인스턴스에서 `descendants` 로 `content` 를 덮어쓸 때 이 이름을 쓴다.
 
-**스펙 출처:** `components/ui/button.tsx` + `design-tokens.md` 「버튼」
+**스펙 출처:** `components/ui/button.tsx` + `docs/design-tokens.md` 「버튼」
 
 | 크기 | 패딩(상하, 좌우) | 폰트 | 기대 높이 |
 |---|---|---|---|
@@ -627,7 +627,7 @@ git commit -m "docs: Pencil 컴포넌트 인벤토리 (와이어프레임 전 �
 | lg | 16, 30 | 17 | 54 |
 | icon | — | — | 44×44 정사각 |
 
-> **문서 오류 주의:** `design-tokens.md` 는 sm 높이를 33px로 적었지만, 같은 문서가 명시한 계산식(`상하패딩×2 + 폰트 + 테두리 2.5×2`)에 넣으면 `8×2 + 14 + 2.5×2 = 35` 다. 33은 테두리를 1.5px로 잘못 넣은 값이다. **35를 따르고** 이 차이를 핸드오프 문서에 기록한다.
+> **문서 오류 주의:** `docs/design-tokens.md` 는 sm 높이를 33px로 적었지만, 같은 문서가 명시한 계산식(`상하패딩×2 + 폰트 + 테두리 2.5×2`)에 넣으면 `8×2 + 14 + 2.5×2 = 35` 다. 33은 테두리를 1.5px로 잘못 넣은 값이다. **35를 따르고** 이 차이를 핸드오프 문서에 기록한다.
 
 변형별 색 (전 변형 공통: `cornerRadius: "$r-pill"`, `fontWeight: "$fw-bold"`, `lineHeight: "$lh-none"`):
 
@@ -726,7 +726,7 @@ mcp__pencil__get_screenshot(filePath: "<위 경로>", nodeId: "<show의 ID>")
 
 `docs/pencil-handoff.md` 의 "코드 ↔ 문서 차이" 표에 아래 두 행을 추가한다.
 
-| 항목 | `design-tokens.md` | 코드 | 시안이 따른 것 |
+| 항목 | `docs/design-tokens.md` | 코드 | 시안이 따른 것 |
 |---|---|---|---|
 | 버튼 변형 수 | 4종 (primary/accent/secondary/ghost) | 8종 (+secondary2/yellow/danger/link) | 코드 (8종) |
 | 버튼 sm 높이 | 33px | 계산식대로면 35px | 35px |
@@ -751,7 +751,7 @@ git commit -m "design: L1 Button 컴포넌트 (변형 8종 · 크기 4종)"
 - Consumes: Task 1·2 변수
 - Produces: reusable 노드 `Input`(내부 텍스트 이름 `값`), `Label`(내부 텍스트 이름 `라벨텍스트`), `TagChip`(내부 텍스트 이름 `태그명`)
 
-**스펙 출처:** `design-tokens.md` 「인풋」, 「태그 칩」 + 해당 코드 파일
+**스펙 출처:** `docs/design-tokens.md` 「인풋」, 「태그 칩」 + 해당 코드 파일
 
 Input: 높이 43 (상하패딩 12 + 폰트 16 + 테두리 1.5×2) · 좌우패딩 14 · 배경 `$surface-card` · `cornerRadius: "$r-md"` · 테두리 `$ink-100` 1.5 · placeholder `$ink-300`
 - focus 상태: 테두리 `$ink-900` + 바깥 링 3px `$sky` 55% 투명 → Pencil에는 `outline` 개념이 없으므로 **바깥 링은 별도 사각형을 뒤에 깔아** 표현한다
@@ -950,7 +950,7 @@ Update(pinShow,{placeholder:false})
 
 - **RatingStars** — 후기 별점 1~5. `icon` 노드 (`library: "lucide"`, `icon: "star"`) 5개를 가로 배치. 채워진 별 `$yellow`, 빈 별 `$ink-100`. 컴포넌트는 5개 모두 채운 상태로 만들고, 인스턴스에서 `descendants` 로 뒤쪽 별의 `fill` 을 `$ink-100` 으로 덮어 3.5점 등을 표현한다
 - **Avatar** — 원형. 크기 32/40/48. 배경 `$paper-2`, 테두리 `$ink-100` 1.5. 이미지가 들어갈 자리는 `mcp__pencil__batch_design` 의 `Generate(nodeId, "stock", "portrait person")` 으로 채운다
-- **Badge** — `design-tokens.md` 「배지」 스펙: 해당 색 원색 배경 + `$ink-900` 2.5 아웃라인 + 흰 핀홀 비드(11px, `$paper`) + 자기 색 어두운 톤 오프셋 그림자 4px (green→`#3f7a24`, yellow→`#c7a51e`, lilac→`#6b4c9a`, coral→`#b23d2c`)
+- **Badge** — `docs/design-tokens.md` 「배지」 스펙: 해당 색 원색 배경 + `$ink-900` 2.5 아웃라인 + 흰 핀홀 비드(11px, `$paper`) + 자기 색 어두운 톤 오프셋 그림자 4px (green→`#3f7a24`, yellow→`#c7a51e`, lilac→`#6b4c9a`, coral→`#b23d2c`)
 
 각 컴포넌트를 만든 뒤 반드시 `Update(<id>, {placeholder:false})` 로 해제한다.
 
@@ -1067,7 +1067,7 @@ git commit -m "design: 검증 슬라이스 — 지도 메인 데스크톱"
 인벤토리 초안 기준 L2 목록 (Task 4의 실제 인벤토리가 우선한다):
 `Card`(흰색/틴트 7종/스티커) · `ShopListItem` · `ReviewCard` · `BoardRow` · `SearchField` · `FilterBar` · `PhotoUploadSlot` · `ZoomControl`
 
-**Card 스펙** (`design-tokens.md` 「카드」): 패딩 32 · `cornerRadius: "$r-xl"` · 흰 카드는 테두리 `$ink-100` 1.5 + 그림자 `0 6px 18px rgba(36,35,30,0.08)` → `{type:"shadow",shadowType:"outer",offset:{x:0,y:6},blur:18,color:"#24231e14"}` · 틴트 카드는 테두리 없음 · outlined 변형은 `$ink-900` 2.5 + 스티커 그림자 4px
+**Card 스펙** (`docs/design-tokens.md` 「카드」): 패딩 32 · `cornerRadius: "$r-xl"` · 흰 카드는 테두리 `$ink-100` 1.5 + 그림자 `0 6px 18px rgba(36,35,30,0.08)` → `{type:"shadow",shadowType:"outer",offset:{x:0,y:6},blur:18,color:"#24231e14"}` · 틴트 카드는 테두리 없음 · outlined 변형은 `$ink-900` 2.5 + 스티커 그림자 4px
 
 ---
 

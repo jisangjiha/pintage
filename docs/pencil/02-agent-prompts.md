@@ -6,7 +6,7 @@ Pen.app 안의 에이전트(Claude Code)에게 **아래 순서대로** 하나씩
 **전제 조건 — 시작 전에 한 번만 확인**
 
 1. Pen.app 설정에서 에이전트가 **Claude Code CLI** 로 지정돼 있을 것
-2. 워크스페이스 폴더가 **`/Users/jisang/Documents/sesac-claudecode-master/homework/pintage`** (프로젝트 루트)로 잡혀 있을 것 — 이게 안 잡히면 에이전트가 `design-tokens.md`, `components/*.tsx`, 와이어프레임 PDF를 못 읽는다
+2. 워크스페이스 폴더가 **`/Users/jisang/Documents/sesac-claudecode-master/homework/pintage`** (프로젝트 루트)로 잡혀 있을 것 — 이게 안 잡히면 에이전트가 `docs/design-tokens.md`, `components/*.tsx`, 와이어프레임 PDF를 못 읽는다
 3. `pintage.pen` 이 열려 있을 것
 
 **저장에 대하여**: Pencil 편집은 Pen.app 메모리에만 남는다. 단계가 끝날 때마다 **⌘S** 를 눌러라. 안 누르면 Pen.app이 죽었을 때 작업이 날아간다.
@@ -22,7 +22,7 @@ Pen.app 안의 에이전트(Claude Code)에게 **아래 순서대로** 하나씩
 시작하기 전에 아래를 읽어라:
 - docs/pencil/00-spec.md — 무엇을 왜 만드는지, 범위와 설계 결정
 - docs/pencil/01-build-guide.md — 태스크별 정확한 수치와 batch_design 코드
-- design-tokens.md — 디자인 토큰 원본
+- docs/design-tokens.md — 디자인 토큰 원본
 
 읽고 나서, 지금 pintage.pen 에 뭐가 들어 있는지 확인하고
 (get_variables, get_editor_state) 앞으로 할 일을 3줄로 요약해라.
@@ -78,7 +78,7 @@ fontSize × -0.02 로 계산한 px 값을 넣어라 (Pencil 의 letterSpacing �
 docs/pencil-component-inventory.md 로 정리해라.
 
 components/ 아래 이미 구현된 컴포넌트와 대조하는 것도 잊지 마라 —
-문서(design-tokens.md)와 코드가 다르면 코드가 맞다.
+문서(docs/design-tokens.md)와 코드가 다르면 코드가 맞다.
 
 모든 화면의 UI 요소가 인벤토리의 어느 항목엔가 매핑돼야 한다.
 ```
@@ -177,7 +177,7 @@ docs/pencil-handoff.md 를 완성해라.
 
 | 증상 | 원인 | 대응 |
 |---|---|---|
-| 에이전트가 `design-tokens.md` 를 못 찾는다 | 워크스페이스 폴더가 프로젝트 루트가 아님 | Pen 설정에서 폴더 재지정 |
+| 에이전트가 `docs/design-tokens.md` 를 못 찾는다 | 워크스페이스 폴더가 프로젝트 루트가 아님 | Pen 설정에서 폴더 재지정 |
 | 색이 회색으로만 나온다 | 변수 참조(`"$green"`)가 아니라 문자열로 들어감 | `get_variables` 로 변수 존재 확인 |
 | 레이아웃이 0 폭으로 찌그러진다 | 부모가 `fit_content` 인데 자식이 전부 `fill_container` | 부모에 고정 폭을 주거나 자식 중 하나를 `fit_content` 로 |
 | 텍스트가 안 보인다 | 텍스트에 `fill` 을 안 줌 (Pencil 은 기본값이 없다) | `fill` 추가 |
