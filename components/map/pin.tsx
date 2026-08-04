@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * 지도 핀 · 클러스터 마커 — design-tokens.md 「지도 핀」 스펙.
+ * 지도 핀 · 클러스터 마커 — docs/design-tokens.md 「지도 핀」 스펙.
  *
  * 티어드롭(viewBox 24×30, 비율 0.8:1) + 가운데 투명 펀치 구멍(r=3.6).
  * 아웃라인 없는 플랫 형태. 구멍은 배경색 매칭이 아니라 실제 투명 펀치라 어떤 타일 위에서도 동작한다.

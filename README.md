@@ -3,7 +3,7 @@
 전 세계 빈티지샵을 **지도에서 발견하고, 저장하고, 후기를 남기는** 커뮤니티 서비스.
 
 > 상태: **초기 scaffolding** — 돌아가는 뼈대만 있음. 로그인 / 지도 핀 / 샵 등록 등
-> 실제 기능 로직은 아직 미구현. (기획: [`prd.md`](./prd.md), DB: [`schema.md`](./schema.md))
+> 실제 기능 로직은 아직 미구현. (기획: [`docs/prd.md`](./docs/prd.md), DB: [`docs/schema.md`](./docs/schema.md))
 
 ## 기술 스택
 
@@ -53,21 +53,34 @@ npm run dev
 
 ```
 app/
-  layout.tsx          루트 레이아웃 (Toaster 포함)
-  page.tsx            메인 = 지도 (스텁)
-  login/page.tsx      로그인 (구글 OAuth 예정)
-  shops/new/page.tsx  샵 등록
-  shops/[id]/page.tsx 샵 상세
-  board/page.tsx      게시판 (후기/자유)
-  mypage/page.tsx     마이페이지
+  layout.tsx             루트 레이아웃 (Toaster 포함)
+  page.tsx               메인 = 지도
+  design/page.tsx        디자인 토큰·컴포넌트 미리보기 (/design)
+  auth/                  OAuth 콜백 라우트 + 서버 액션
+  modal/login-modal.tsx  로그인 모달
+  shops/new/page.tsx     샵 등록
+  shops/[id]/page.tsx    샵 상세
+  board/page.tsx         게시판 (후기/자유)
+  mypage/page.tsx        마이페이지
+  fonts.ts, fonts/       번들 폰트 (Pretendard · Barrio · BM기랑해랑)
 components/
-  map/                Leaflet 지도 (클라이언트 전용)
-  ui/                 shadcn/ui 컴포넌트
+  map/                   Leaflet 지도 (클라이언트 전용)
+  ui/                    shadcn/ui 컴포넌트
+  site-header.tsx        전역 내비게이션 헤더
 lib/
-  supabase/client.ts  브라우저용 Supabase 클라이언트
-  supabase/server.ts  서버용 Supabase 클라이언트
-  utils.ts            cn() 등 유틸
-supabase/migrations/  DB 마이그레이션 SQL
+  supabase/              브라우저/서버 클라이언트 · 세션 미들웨어
+  auth/sign-in.ts        로그인 헬퍼
+  database.types.ts      Supabase 생성 타입
+  utils.ts               cn() 등 유틸
+docs/
+  prd.md schema.md       기획 · DB 설계
+  design-tokens.md       디자인 토큰 원본
+  references/            디자인 참고 이미지
+  pencil/                Pencil 시안 작업 문서
+supabase/migrations/     DB 마이그레이션 SQL
+scripts/pen-save.sh      .pen 을 디스크에 저장하는 스크립트
+proxy.ts                 세션 프록시 (Next.js 16 미들웨어)
+pintage.pen              Pencil 디자인 시안 (컴포넌트 + 데스크톱 화면 12장)
 ```
 
 ## 현재 미구현(다음 단계)

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader } from "@/components/site-header";
+import LoginModal from "@/app/modal/login-modal";
 import { pretendard, barrio, kirang } from "./fonts";
 import "./globals.css";
 
@@ -22,6 +24,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <SiteHeader />
         {children}
+        <Suspense fallback={null}>
+          <LoginModal />
+        </Suspense>
         <Toaster />
       </body>
     </html>
