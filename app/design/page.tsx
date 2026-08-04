@@ -77,18 +77,16 @@ function Swatch({
   name,
   cls,
   hex,
-  ink,
 }: {
   name: string;
   cls: string;
   hex: string;
-  ink?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className={`h-16 rounded-lg border-[1.5px] border-ink-100 ${cls}`} />
       <div className="flex flex-col">
-        <span className={`text-body-sm font-semibold ${ink ? "text-ink-900" : "text-ink-900"}`}>{name}</span>
+        <span className="text-body-sm font-semibold text-ink-900">{name}</span>
         <span className="font-mono text-caption text-ink-500">{hex}</span>
       </div>
     </div>
@@ -120,7 +118,7 @@ export default function DesignPage() {
           <span className="font-display-ko text-h1 text-primary-ink">빈티지샵 여행</span>
         </div>
         <p className="max-w-[52ch] text-body-lg text-ink-700">
-          design-tokens.md 를 이식한 토큰·타이포·컴포넌트 미리보기. 라이트 전용.
+          docs/design-tokens.md 를 이식한 토큰·타이포·컴포넌트 미리보기. 라이트 전용.
           모든 색은 의미 기반 유틸(<code className="font-mono text-body-sm">bg-primary</code>,
           {" "}
           <code className="font-mono text-body-sm">text-ink-700</code>)로만 사용합니다.
@@ -255,7 +253,7 @@ export default function DesignPage() {
             </CardContent>
           </Card>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {(["yellow", "coral", "sky", "lilac", "mint", "paper"] as const).map((t) => (
             <Card key={t} tone={t} className="gap-2 p-5">
               <CardTitle className="text-[15px]">{t}</CardTitle>
@@ -329,7 +327,7 @@ export default function DesignPage() {
       </Section>
 
       <footer className="border-t-[1.5px] border-ink-100 pt-6 text-body-sm text-ink-500">
-        Pintage Design Tokens v2 · 소스: design-tokens.md · 라이트 전용
+        Pintage Design Tokens v2 · 소스: docs/design-tokens.md · 라이트 전용
       </footer>
     </main>
   );
