@@ -25,6 +25,9 @@ const buttonVariants = cva(
         // 흰 배경 + 하드 오프셋 그림자
         secondary2:
           "border-ink-900 bg-surface text-ink-900 shadow-pop hover:-translate-x-px hover:-translate-y-px hover:shadow-pop-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-pop-sm",
+        // 노란 배경 + 하드 오프셋 그림자
+        yellow:
+          "border-ink-900 bg-yellow text-ink-900 shadow-pop hover:-translate-x-px hover:-translate-y-px hover:shadow-pop-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-pop-sm",
         // 투명 (hover 시 paper-2)
         ghost:
           "border-transparent bg-transparent text-ink-900 hover:-translate-x-px hover:-translate-y-px hover:bg-paper-2",
