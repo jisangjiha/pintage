@@ -2,8 +2,8 @@
 
 전 세계 빈티지샵을 **지도에서 발견하고, 저장하고, 후기를 남기는** 커뮤니티 서비스.
 
-> 상태: **초기 scaffolding** — 돌아가는 뼈대만 있음. 로그인 / 지도 핀 / 샵 등록 등
-> 실제 기능 로직은 아직 미구현. (기획: [`docs/prd.md`](./docs/prd.md), DB: [`docs/schema.md`](./docs/schema.md))
+> 상태: **구글 로그인 · 자유게시판(목록/작성/상세) 동작**. 지도 핀 · 샵 등록 · 후기 작성은 미구현.
+> (기획: [`docs/prd.md`](./docs/prd.md), DB: [`docs/schema.md`](./docs/schema.md), 시안: `pintage.pen`)
 
 ## 기술 스택
 
@@ -42,12 +42,26 @@ npm run dev
 
 ## 데이터베이스 마이그레이션
 
-스키마 SQL: [`supabase/migrations/20260714000000_init.sql`](./supabase/migrations/20260714000000_init.sql)
-(8개 테이블 + FK/제약 + 인덱스 + 스타일 태그 시드)
+`supabase/migrations/` 를 파일명 순서대로 실행한다. 현재 7개:
+
+| 파일 | 내용 |
+|---|---|
+| `20260714000000_init.sql` | 테이블 8개 + FK/제약 + 인덱스 + 스타일 태그 시드 |
+| `20260722000001_rls.sql` | Row Level Security 정책 |
+| `20260722000002_storage.sql` | Storage 버킷 `review-photos` · `avatars` |
+| `20260722000003_grants.sql` | anon/authenticated 역할 GRANT |
+| `20260807000001_reviews_title_not_null.sql` | `reviews.title` 백필 후 NOT NULL |
+| `20260807000002_post_photos.sql` | `post_photos` 테이블 + `post-photos` 버킷 |
+| `20260807000003_content_model_cleanup.sql` | 후기 게시판 폐지 — `reviews.title` · `posts.category` · `shops.price_range`/`hours` 제거, `shops.updated_at` 추가 |
 
 실행 방법 (둘 중 하나):
 - **간단**: Supabase 대시보드 → **SQL Editor** → 파일 내용 붙여넣기 → **Run**
 - **CLI**: `supabase db push` (또는 `supabase migration up`)
+
+스키마를 바꾼 뒤에는 타입을 다시 뽑는다:
+```bash
+npm run db:types    # supabase gen types typescript --linked > lib/database.types.ts
+```
 
 ## 폴더 구조 (요약)
 
@@ -58,15 +72,19 @@ app/
   design/page.tsx        디자인 토큰·컴포넌트 미리보기 (/design)
   auth/                  OAuth 콜백 라우트 + 서버 액션
   modal/login-modal.tsx  로그인 모달
-  shops/new/page.tsx     샵 등록
+  shops/new/page.tsx     샵 등록 (시안은 지도 위 모달 — 아래 미구현 참고)
   shops/[id]/page.tsx    샵 상세
-  board/page.tsx         게시판 (후기/자유)
+  board/page.tsx         자유게시판 목록
+  createPost/page.tsx    새 글 쓰기 (페이지 이동, 모달 아님)
+  post/[id]/page.tsx     게시글 상세
   mypage/page.tsx        마이페이지
   fonts.ts, fonts/       번들 폰트 (Pretendard · Barrio · BM기랑해랑)
 components/
   map/                   Leaflet 지도 (클라이언트 전용)
   ui/                    shadcn/ui 컴포넌트
   site-header.tsx        전역 내비게이션 헤더
+  board-card.tsx         게시판 목록 카드
+  write-button.tsx       글쓰기 버튼 (비로그인 시 로그인 모달)
 lib/
   supabase/              브라우저/서버 클라이언트 · 세션 미들웨어
   auth/sign-in.ts        로그인 헬퍼
@@ -80,13 +98,18 @@ docs/
 supabase/migrations/     DB 마이그레이션 SQL
 scripts/pen-save.sh      .pen 을 디스크에 저장하는 스크립트
 proxy.ts                 세션 프록시 (Next.js 16 미들웨어)
-pintage.pen              Pencil 디자인 시안 (컴포넌트 + 데스크톱 화면 12장)
+pintage.pen              Pencil 디자인 시안 (컴포넌트 237개 + 데스크톱 화면 11장)
 ```
 
 ## 현재 미구현(다음 단계)
 
-- 구글 OAuth 로그인 (Supabase Auth) + 세션 미들웨어
-- 지도 핀 렌더링 / 영역 조회 / 샵 등록(Places 자동완성)
-- 샵 상세 · 후기 작성(별점·사진) · 저장(북마크)
-- 게시판(후기/자유) · 마이페이지
-- RLS 정책 (마이그레이션 SQL 하단 TODO 참고)
+- 지도 핀 렌더링 / 영역 조회
+- **샵 등록을 지도 위 모달로 전환** — 지금은 `/shops/new` 독립 페이지다.
+  시안(Screen 5)과 `docs/prd.md` §6 기준으로는 모달이어야 한다.
+  로그인 모달의 `?modal=login` 패턴을 그대로 쓰면 된다
+- 샵 등록 Places 자동완성 · 스타일 태그 선택
+- 후기 작성(별점·사진) — 샵 상세 위 모달
+- 저장(북마크) · 마이페이지
+- 자유게시판 사진 첨부 — `post_photos` 와 `post-photos` 버킷은 준비됨, UI 미연결
+- 자유게시판 페이지네이션
+- 시안 모바일 11장 (`device: mobile` 테마 축은 등록돼 있음)
