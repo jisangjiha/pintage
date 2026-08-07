@@ -2,8 +2,8 @@
 
 전 세계 빈티지샵을 **지도에서 발견하고, 저장하고, 후기를 남기는** 커뮤니티 서비스.
 
-> 상태: **초기 scaffolding** — 돌아가는 뼈대만 있음. 로그인 / 지도 핀 / 샵 등록 등
-> 실제 기능 로직은 아직 미구현. (기획: [`docs/prd.md`](./docs/prd.md), DB: [`docs/schema.md`](./docs/schema.md))
+> 상태: **구글 로그인 · 자유게시판(목록/작성/상세) 동작**. 지도 핀 · 샵 등록 · 후기 작성은 미구현.
+> (기획: [`docs/prd.md`](./docs/prd.md), DB: [`docs/schema.md`](./docs/schema.md), 시안: `pintage.pen`)
 
 ## 기술 스택
 
@@ -72,15 +72,19 @@ app/
   design/page.tsx        디자인 토큰·컴포넌트 미리보기 (/design)
   auth/                  OAuth 콜백 라우트 + 서버 액션
   modal/login-modal.tsx  로그인 모달
-  shops/new/page.tsx     샵 등록
+  shops/new/page.tsx     샵 등록 (시안은 지도 위 모달 — 아래 미구현 참고)
   shops/[id]/page.tsx    샵 상세
-  board/page.tsx         자유게시판
+  board/page.tsx         자유게시판 목록
+  createPost/page.tsx    새 글 쓰기 (페이지 이동, 모달 아님)
+  post/[id]/page.tsx     게시글 상세
   mypage/page.tsx        마이페이지
   fonts.ts, fonts/       번들 폰트 (Pretendard · Barrio · BM기랑해랑)
 components/
   map/                   Leaflet 지도 (클라이언트 전용)
   ui/                    shadcn/ui 컴포넌트
   site-header.tsx        전역 내비게이션 헤더
+  board-card.tsx         게시판 목록 카드
+  write-button.tsx       글쓰기 버튼 (비로그인 시 로그인 모달)
 lib/
   supabase/              브라우저/서버 클라이언트 · 세션 미들웨어
   auth/sign-in.ts        로그인 헬퍼
@@ -94,13 +98,18 @@ docs/
 supabase/migrations/     DB 마이그레이션 SQL
 scripts/pen-save.sh      .pen 을 디스크에 저장하는 스크립트
 proxy.ts                 세션 프록시 (Next.js 16 미들웨어)
-pintage.pen              Pencil 디자인 시안 (컴포넌트 + 데스크톱 화면 12장)
+pintage.pen              Pencil 디자인 시안 (컴포넌트 237개 + 데스크톱 화면 11장)
 ```
 
 ## 현재 미구현(다음 단계)
 
-- 구글 OAuth 로그인 (Supabase Auth) + 세션 미들웨어
-- 지도 핀 렌더링 / 영역 조회 / 샵 등록(Places 자동완성)
-- 샵 상세 · 후기 작성(별점·사진) · 저장(북마크)
-- 자유게시판 · 마이페이지
-- RLS 정책 (마이그레이션 SQL 하단 TODO 참고)
+- 지도 핀 렌더링 / 영역 조회
+- **샵 등록을 지도 위 모달로 전환** — 지금은 `/shops/new` 독립 페이지다.
+  시안(Screen 5)과 `docs/prd.md` §6 기준으로는 모달이어야 한다.
+  로그인 모달의 `?modal=login` 패턴을 그대로 쓰면 된다
+- 샵 등록 Places 자동완성 · 스타일 태그 선택
+- 후기 작성(별점·사진) — 샵 상세 위 모달
+- 저장(북마크) · 마이페이지
+- 자유게시판 사진 첨부 — `post_photos` 와 `post-photos` 버킷은 준비됨, UI 미연결
+- 자유게시판 페이지네이션
+- 시안 모바일 11장 (`device: mobile` 테마 축은 등록돼 있음)
