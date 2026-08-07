@@ -1,15 +1,39 @@
-/**
- * 게시판 페이지 (scaffold).
- * PRD: (a) 빈티지샵 후기 게시판(지도·샵 연동, reviews 공용), (b) 자유 게시판(posts).
- * 탭/목록/작성 로직은 이후 구현.
- */
-export default function BoardPage() {
+import BoardCard from "@/components/board-card";
+import WriteButton from "@/components/write-button";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function BoardPage() {
+  const supabase = await createClient();
+
+  const { data: posts, error } = await supabase
+    .from("posts")
+    .select("id, title, content, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) console.error(error);
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-      <h1 className="text-2xl font-semibold">게시판</h1>
-      <p className="text-sm text-muted-foreground">
-        빈티지샵 후기 · 자유 게시판 — 구현 예정 (scaffold)
-      </p>
+    <main className="flex flex-1 flex-col gap-2 p-8">
+      <div className="flex h-20 w-full flex-row items-center justify-between">
+        <div className="flex flex-row items-center justify-between gap-4">
+          <div>자유 게시판</div>
+        </div>
+        <div className="flex flex-row items-center justify-between gap-4">
+          <WriteButton />
+        </div>
+      </div>
+      <div>
+        {/** 카드 최대 5개 놓고, 페이지네이션 진행 */}
+        {posts?.map((post) => (
+          <BoardCard
+            key={post.id}
+            id={post.id}
+            title={post.title}
+            content={post.content}
+            created_at={post.created_at}
+          />
+        ))}
+      </div>
     </main>
   );
 }
