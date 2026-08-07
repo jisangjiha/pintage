@@ -24,13 +24,10 @@ async function createPost(formData: FormData) {
   const content = String(formData.get("content") ?? "").trim();
   if (!content) return;
 
-  const category = String(formData.get("category") ?? "").trim() || null;
-
   const { error } = await supabase.from("posts").insert({
     user_id: user.id,
     title,
     content,
-    category,
   });
 
   if (error) {
@@ -50,12 +47,6 @@ export default function CreatePostPage() {
         <div>새 글 쓰기</div>
       </div>
       <div>
-        <div>카테고리 선택</div>
-        <select name="category" defaultValue="">
-          <option value="">선택 안 함</option>
-          <option value="질문">질문</option>
-          <option value="추천">추천</option>
-        </select>
         <div>제목</div>
         <input name="title" placeholder="제목을 입력하세요." required />
         <div>내용</div>

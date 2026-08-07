@@ -7,13 +7,11 @@ export default function BoardCard({
   id,
   title,
   content,
-  category,
   created_at,
 }: {
   id: string;
   title: string;
   content: string;
-  category: string | null;
   created_at: string;
 }) {
   return (
@@ -22,7 +20,6 @@ export default function BoardCard({
       className={cn(cardVariants({ variant: "default", tone: "none" }))}
     >
       <div>
-        <div>{category}</div>
         <div>{title}</div>
         <div>{content}</div>
         <div>{created_at}</div>

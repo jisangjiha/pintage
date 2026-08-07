@@ -7,7 +7,7 @@ export default async function BoardPage() {
 
   const { data: posts, error } = await supabase
     .from("posts")
-    .select("id, title, content, category, created_at")
+    .select("id, title, content, created_at")
     .order("created_at", { ascending: false });
 
   if (error) console.error(error);
@@ -19,7 +19,6 @@ export default async function BoardPage() {
           <div>자유 게시판</div>
         </div>
         <div className="flex flex-row items-center justify-between gap-4">
-          <div>머리말 필터</div>
           <WriteButton />
         </div>
       </div>
@@ -31,7 +30,6 @@ export default async function BoardPage() {
             id={post.id}
             title={post.title}
             content={post.content}
-            category={post.category}
             created_at={post.created_at}
           />
         ))}

@@ -15,7 +15,7 @@ export default async function Post({
 
   const { data: post, error } = await supabase
     .from("posts")
-    .select("id, title, content, category, created_at, users(nickname)")
+    .select("id, title, content, created_at, users(nickname)")
     .eq("id", id)
     .maybeSingle();
 
@@ -26,7 +26,6 @@ export default async function Post({
     <main>
       <button>뒤로 가기</button>
       <div>
-        <div>{post.category}</div>
         <div>{post.title}</div>
         <div>{post.users?.nickname}</div>
         <div>{post.content}</div>
