@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      post_photos: {
+        Row: {
+          id: string
+          image_url: string
+          post_id: string
+          sort_order: number
+        }
+        Insert: {
+          id?: string
+          image_url: string
+          post_id: string
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          image_url?: string
+          post_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_photos_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       posts: {
         Row: {
           category: string | null
@@ -88,7 +117,7 @@ export type Database = {
           id: string
           rating: number
           shop_id: string
-          title: string | null
+          title: string
           updated_at: string | null
           user_id: string
         }
@@ -98,7 +127,7 @@ export type Database = {
           id?: string
           rating: number
           shop_id: string
-          title?: string | null
+          title: string
           updated_at?: string | null
           user_id: string
         }
@@ -108,7 +137,7 @@ export type Database = {
           id?: string
           rating?: number
           shop_id?: string
-          title?: string | null
+          title?: string
           updated_at?: string | null
           user_id?: string
         }

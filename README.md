@@ -42,12 +42,25 @@ npm run dev
 
 ## 데이터베이스 마이그레이션
 
-스키마 SQL: [`supabase/migrations/20260714000000_init.sql`](./supabase/migrations/20260714000000_init.sql)
-(8개 테이블 + FK/제약 + 인덱스 + 스타일 태그 시드)
+`supabase/migrations/` 를 파일명 순서대로 실행한다. 현재 6개:
+
+| 파일 | 내용 |
+|---|---|
+| `20260714000000_init.sql` | 테이블 8개 + FK/제약 + 인덱스 + 스타일 태그 시드 |
+| `20260722000001_rls.sql` | Row Level Security 정책 |
+| `20260722000002_storage.sql` | Storage 버킷 `review-photos` · `avatars` |
+| `20260722000003_grants.sql` | anon/authenticated 역할 GRANT |
+| `20260807000001_reviews_title_not_null.sql` | `reviews.title` 백필 후 NOT NULL |
+| `20260807000002_post_photos.sql` | `post_photos` 테이블 + `post-photos` 버킷 |
 
 실행 방법 (둘 중 하나):
 - **간단**: Supabase 대시보드 → **SQL Editor** → 파일 내용 붙여넣기 → **Run**
 - **CLI**: `supabase db push` (또는 `supabase migration up`)
+
+스키마를 바꾼 뒤에는 타입을 다시 뽑는다:
+```bash
+npm run db:types    # supabase gen types typescript --linked > lib/database.types.ts
+```
 
 ## 폴더 구조 (요약)
 

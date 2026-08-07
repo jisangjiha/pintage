@@ -133,8 +133,8 @@ Pintage는 여행객과 빈티지 러버가 **지도 위에서 빈티지샵을 �
 **기술 접근 (초안 — 확정 필요)**
 - 지도/장소: Google Maps JavaScript API + Places Autocomplete.
 - 인증: Google OAuth 2.0.
-- 데이터: 유저 / 샵(위치·메타) / 스타일 태그(샵-태그 다대다) / 후기(1~5 별점 포함) / 후기 사진(다중, 별도 테이블) / 게시글 / 저장 / (P1) 댓글.
-- 이미지 저장소 및 프론트/백엔드 스택은 미정 → Open Questions.
+- 데이터: 유저 / 샵(위치·메타) / 스타일 태그(샵-태그 다대다) / 후기(1~5 별점 포함) / 후기 사진(다중, 별도 테이블) / 게시글 / 게시글 사진(다중, 별도 테이블) / 저장 / (P1) 댓글.
+- 이미지 저장소: **Supabase Storage** (버킷 `review-photos` · `post-photos` · `avatars`). 프론트/백엔드 스택은 Next.js + Supabase 로 확정.
 
 ---
 

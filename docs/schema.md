@@ -30,6 +30,7 @@
 | 6 | `review_photos` | 후기 사진(후기 1 : 사진 N) |
 | 7 | `saves` | 저장/북마크(유저 ↔ 샵) |
 | 8 | `posts` | 자유 게시판 글 |
+| 9 | `post_photos` | 자유 게시판 글 사진(글 1 : 사진 N) |
 
 ---
 
@@ -87,13 +88,15 @@
 | id | UUID | PK | |
 | shop_id | UUID | FK → shops.id | 어느 샵에 대한 후기인지 |
 | user_id | UUID | FK → users.id | 작성자 |
-| title | VARCHAR | NULL | 제목(게시판 탭 목록용) |
+| title | VARCHAR | NOT NULL | 제목(게시판 목록용) |
 | content | TEXT | NOT NULL | 후기 본문 |
 | rating | SMALLINT | NOT NULL, 1–5 | 별점 (MVP 포함) |
 | created_at | TIMESTAMP | DEFAULT now() | |
 | updated_at | TIMESTAMP | NULL | |
 
 > 샵 평균 별점은 저장하지 않고 `reviews`에서 집계(AVG)해서 표시한다.
+
+> `title`은 처음에 NULL 허용이었으나 **NOT NULL로 변경**했다(`20260807000001_reviews_title_not_null.sql`). 후기 게시판 목록이 제목으로 글을 구분하는데 빈 제목이 섞이면 목록이 깨지기 때문이다. 그래서 **샵 상세의 후기 작성 폼에서도 제목을 필수로 받아야 한다.**
 
 ### 3.6 `review_photos`
 | 컬럼 | 타입 | 제약 | 설명 |
@@ -126,6 +129,18 @@
 | created_at | TIMESTAMP | DEFAULT now() | |
 | updated_at | TIMESTAMP | NULL | |
 
+### 3.9 `post_photos`
+| 컬럼 | 타입 | 제약 | 설명 |
+|------|------|------|------|
+| id | UUID | PK | |
+| post_id | UUID | FK → posts.id | 어느 글의 사진인지 |
+| image_url | VARCHAR | NOT NULL | 이미지 URL |
+| sort_order | SMALLINT | DEFAULT 0 | 갤러리 표시 순서 |
+
+> `review_photos`와 같은 구조다. 글 1개에 사진 여러 장 → 사진 한 장 = 한 줄. 글 삭제 시 연결 사진도 삭제(ON DELETE CASCADE).
+
+> **자유 게시판과 후기 게시판의 차이**는 이제 사진이 아니라 두 컬럼뿐이다 — 자유는 `category`(말머리), 후기는 `shop_id` + `rating`. 그래도 테이블을 합치지 않는 이유는 `reviews`가 후기 게시판 말고 **샵 상세페이지에서도 쓰이고**(§1), 합치면 `rating NOT NULL` · `shop_id NOT NULL` 같은 DB 제약을 잃기 때문이다. 화면이 비슷한 문제는 컴포넌트 재사용으로 푼다.
+
 ---
 
 ## 4. 관계 요약
@@ -139,6 +154,7 @@ shops 1 ──< reviews      (shop_id : 후기 귀속)
 shops 1 ──< saves        (shop_id : 저장 대상)
 shops 1 ──< shop_tags >── 1 tags   (다대다 : 스타일 태그)
 reviews 1 ──< review_photos        (사진)
+posts 1 ──< post_photos            (사진)
 ```
 
 - `<` 표시가 "여러 개(N)" 쪽.
@@ -174,6 +190,9 @@ reviews 1 ──< review_photos        (사진)
 - `reviews(shop_id)` — 샵 상세에서 후기 목록 조회.
 - `shop_tags(tag_id)` — 태그 필터로 샵 조회.
 - `saves(user_id, shop_id)` — UNIQUE 겸 조회 인덱스.
+- `post_photos(post_id)` — 글 상세에서 사진 조회. FK는 인덱스를 만들어 주지 않는다.
+- **아직 없음**: `review_photos(review_id)` — 위와 같은 이유로 필요하지만 초기 마이그레이션에 빠져 있다.
+- **아직 없음**: `posts(created_at desc)` · `reviews(created_at desc)` — 두 게시판 목록이 최신순 정렬이라 글이 쌓이면 필요해진다.
 
 ---
 
@@ -181,4 +200,6 @@ reviews 1 ──< review_photos        (사진)
 
 - `price_range` 표기 방식 확정(한글 등급 vs `$`/`$$`/`$$$`).
 - 샵 중복 등록 처리 규칙(`google_place_id` 일치 시 병합/안내) — PRD Open Questions와 연동.
-- 이미지 저장소(어디에 업로드하고 `image_url`에 무엇을 넣을지) 스택 결정 시 확정.
+- ~~이미지 저장소~~ **확정**: Supabase Storage. 버킷 3개(`review-photos` · `post-photos` · `avatars`), 모두 공개 읽기. 경로는 `{버킷}/{uid}/{글 또는 후기 id}/{파일}` 이고 `image_url`에는 public URL을 넣는다.
+- `title`·`content`가 NOT NULL이지만 빈 문자열(`''`)은 막지 않는다. 앱에서 `trim()` 후 검증 중인데, DB 차원에서도 막으려면 `check (btrim(title) <> '')`를 `posts`·`reviews` 양쪽에 걸어야 한다.
+- `posts.category`가 제약 없는 자유 텍스트라 말머리 값이 흩어질 수 있다. 필터를 붙이려면 `check` 제약이나 `tags` 같은 사전 테이블이 필요하다.
