@@ -45,7 +45,6 @@ export type Database = {
       }
       posts: {
         Row: {
-          category: string | null
           content: string
           created_at: string
           id: string
@@ -54,7 +53,6 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          category?: string | null
           content: string
           created_at?: string
           id?: string
@@ -63,7 +61,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          category?: string | null
           content?: string
           created_at?: string
           id?: string
@@ -117,7 +114,6 @@ export type Database = {
           id: string
           rating: number
           shop_id: string
-          title: string
           updated_at: string | null
           user_id: string
         }
@@ -127,7 +123,6 @@ export type Database = {
           id?: string
           rating: number
           shop_id: string
-          title: string
           updated_at?: string | null
           user_id: string
         }
@@ -137,7 +132,6 @@ export type Database = {
           id?: string
           rating?: number
           shop_id?: string
-          title?: string
           updated_at?: string | null
           user_id?: string
         }
@@ -231,12 +225,11 @@ export type Database = {
           created_by: string | null
           description: string | null
           google_place_id: string | null
-          hours: string | null
           id: string
           latitude: number
           longitude: number
           name: string
-          price_range: string | null
+          updated_at: string | null
         }
         Insert: {
           address?: string | null
@@ -244,12 +237,11 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           google_place_id?: string | null
-          hours?: string | null
           id?: string
           latitude: number
           longitude: number
           name: string
-          price_range?: string | null
+          updated_at?: string | null
         }
         Update: {
           address?: string | null
@@ -257,12 +249,11 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           google_place_id?: string | null
-          hours?: string | null
           id?: string
           latitude?: number
           longitude?: number
           name?: string
-          price_range?: string | null
+          updated_at?: string | null
         }
         Relationships: [
           {

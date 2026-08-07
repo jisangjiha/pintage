@@ -4,7 +4,7 @@
 **상태**: MVP (Phase 1) 스키마 확정본
 **대상 DB**: 관계형 DB(PostgreSQL 기준으로 작성, MySQL 등 호환)
 **연동 문서**: prd.md
-**주요 결정**: 별점(rating) MVP 포함 · 후기 사진 별도 테이블로 분리 · 단일 카테고리 → 스타일 태그(다대다)
+**주요 결정**: 별점(rating) MVP 포함 · 사진은 모두 별도 테이블로 분리 · 단일 카테고리 → 스타일 태그(다대다) · 게시판은 자유게시판 하나(후기 게시판 없음)
 
 ---
 
@@ -12,7 +12,16 @@
 
 - **관계는 컬럼이 아니라 테이블로** — "저장한 샵", "내가 쓴 글"처럼 개수가 늘어나는 관계는 별도 테이블(또는 연결 테이블)로 표현한다. 마이페이지는 테이블이 아니라 여러 테이블에서 조립되는 화면이다.
 - **UGC 우선** — 샵/후기/태그 연결은 모두 사용자가 생성. 위치는 Google Places 자동완성으로 입력받아 좌표(lat/lng)로 저장한다.
-- **후기(reviews)의 이중 역할** — 샵 상세페이지와 "후기 게시판" 탭이 같은 `reviews` 데이터를 공유한다(별도 후기 게시판 테이블 없음).
+- **글은 도착지로 나눈다** — 작성 흐름 3가지가 각각 다른 곳에서만 보인다. 게시판을 후기/자유로 나누지 않는다.
+
+  | 작성 | 저장 | 어디서 보이나 |
+  |---|---|---|
+  | 새 빈티지샵 등록 | `shops` | 지도 |
+  | 후기 작성 | `reviews` + `review_photos` | 해당 샵의 상세 화면 |
+  | 새 글 쓰기 | `posts` + `post_photos` | 자유게시판 |
+
+  후기는 목록에 나열되지 않으므로 **제목이 없다**. 자유게시판 글만 제목을 가진다.
+- **스타일 태그는 샵에 붙는다** — 후기가 아니라 `shop_tags`. 태그의 1차 용도가 지도 필터인데, 후기에 붙이면 후기 0개인 새 샵이 필터에서 사라진다.
 - **PK 기본값**: UUID. (단순하게 가려면 `BIGINT` auto-increment로 대체 가능.)
 - **시간 컬럼**: `created_at`은 모든 테이블에 기본 포함, 수정 가능한 엔티티는 `updated_at`도 권장.
 
@@ -26,7 +35,7 @@
 | 2 | `shops` | 빈티지샵(위치·메타) |
 | 3 | `tags` | 스타일 태그 사전(큐레이션 목록) |
 | 4 | `shop_tags` | 샵 ↔ 태그 연결(다대다) |
-| 5 | `reviews` | 샵 후기(별점·본문). 샵 상세 + 후기 게시판 공용 |
+| 5 | `reviews` | 샵 후기(별점·본문). 해당 샵 상세에서만 노출 |
 | 6 | `review_photos` | 후기 사진(후기 1 : 사진 N) |
 | 7 | `saves` | 저장/북마크(유저 ↔ 샵) |
 | 8 | `posts` | 자유 게시판 글 |
@@ -55,14 +64,17 @@
 | google_place_id | VARCHAR | UNIQUE, NULL | Places 식별자. 중복 등록 감지에 사용 |
 | latitude | DOUBLE | NOT NULL | 지도 핀 좌표 |
 | longitude | DOUBLE | NOT NULL | 지도 핀 좌표 |
-| address | VARCHAR | NULL | 주소 |
-| price_range | VARCHAR | NULL | 가격대 (예: `저가` / `중가` / `고가`) |
-| hours | TEXT | NULL | 영업시간(자유 텍스트) |
+| address | VARCHAR | NULL | 주소 (Places 자동완성에서 따라옴) |
 | description | TEXT | NULL | 한 줄 소개/설명 |
 | created_by | UUID | FK → users.id | 등록한 사용자 |
 | created_at | TIMESTAMP | DEFAULT now() | |
+| updated_at | TIMESTAMP | NULL | |
 
 > 카테고리 컬럼은 두지 않는다. 샵의 성격은 `shop_tags`(스타일 태그)로 표현한다.
+
+> `price_range`(가격대) · `hours`(영업시간)는 **제거했다**(`20260807000003`). UGC로 채우기 어렵고 금방 낡는다. `google_place_id`는 남긴다 — 없으면 같은 샵의 중복 등록을 감지할 수 없다.
+
+> 샵 사진 테이블은 두지 않는다. 샵의 사진은 그 샵에 달린 후기 사진(`review_photos`)으로 대신한다.
 
 ### 3.3 `tags`
 | 컬럼 | 타입 | 제약 | 설명 |
@@ -88,7 +100,6 @@
 | id | UUID | PK | |
 | shop_id | UUID | FK → shops.id | 어느 샵에 대한 후기인지 |
 | user_id | UUID | FK → users.id | 작성자 |
-| title | VARCHAR | NOT NULL | 제목(게시판 목록용) |
 | content | TEXT | NOT NULL | 후기 본문 |
 | rating | SMALLINT | NOT NULL, 1–5 | 별점 (MVP 포함) |
 | created_at | TIMESTAMP | DEFAULT now() | |
@@ -96,7 +107,7 @@
 
 > 샵 평균 별점은 저장하지 않고 `reviews`에서 집계(AVG)해서 표시한다.
 
-> `title`은 처음에 NULL 허용이었으나 **NOT NULL로 변경**했다(`20260807000001_reviews_title_not_null.sql`). 후기 게시판 목록이 제목으로 글을 구분하는데 빈 제목이 섞이면 목록이 깨지기 때문이다. 그래서 **샵 상세의 후기 작성 폼에서도 제목을 필수로 받아야 한다.**
+> **`title` 컬럼은 없다.** 한때 후기 게시판 목록용으로 두었고 NOT NULL까지 올렸다가(`20260807000001`), 후기 게시판을 없애면서 컬럼째 제거했다(`20260807000003`). 후기는 샵 상세 안에서만 보이므로 제목이 필요 없다. 마이페이지의 "내가 쓴 글"에서는 **샵 이름 + 별점**으로 표시한다.
 
 ### 3.6 `review_photos`
 | 컬럼 | 타입 | 제약 | 설명 |
@@ -125,9 +136,10 @@
 | user_id | UUID | FK → users.id | 작성자 |
 | title | VARCHAR | NOT NULL | 제목 |
 | content | TEXT | NOT NULL | 본문 |
-| category | VARCHAR | NULL | 말머리 (예: `추천` / `질문`, 없으면 NULL) |
 | created_at | TIMESTAMP | DEFAULT now() | |
 | updated_at | TIMESTAMP | NULL | |
+
+> `category`(말머리)는 **제거했다**(`20260807000003`). 자유게시판이 하나뿐이라 말머리가 과했고, 값 제약이 없어 표기가 흩어질 위험도 있었다.
 
 ### 3.9 `post_photos`
 | 컬럼 | 타입 | 제약 | 설명 |
@@ -139,7 +151,7 @@
 
 > `review_photos`와 같은 구조다. 글 1개에 사진 여러 장 → 사진 한 장 = 한 줄. 글 삭제 시 연결 사진도 삭제(ON DELETE CASCADE).
 
-> **자유 게시판과 후기 게시판의 차이**는 이제 사진이 아니라 두 컬럼뿐이다 — 자유는 `category`(말머리), 후기는 `shop_id` + `rating`. 그래도 테이블을 합치지 않는 이유는 `reviews`가 후기 게시판 말고 **샵 상세페이지에서도 쓰이고**(§1), 합치면 `rating NOT NULL` · `shop_id NOT NULL` 같은 DB 제약을 잃기 때문이다. 화면이 비슷한 문제는 컴포넌트 재사용으로 푼다.
+> `posts`와 `reviews`를 합치지 않는 이유: 보이는 곳이 다르고(자유게시판 vs 샵 상세), 필수 컬럼이 다르다. `posts`는 `title`이 필수고, `reviews`는 `shop_id` + `rating`이 필수다. 합치면 이 제약을 전부 nullable + `check`로 흉내내야 한다.
 
 ---
 
@@ -192,14 +204,14 @@ posts 1 ──< post_photos            (사진)
 - `saves(user_id, shop_id)` — UNIQUE 겸 조회 인덱스.
 - `post_photos(post_id)` — 글 상세에서 사진 조회. FK는 인덱스를 만들어 주지 않는다.
 - **아직 없음**: `review_photos(review_id)` — 위와 같은 이유로 필요하지만 초기 마이그레이션에 빠져 있다.
-- **아직 없음**: `posts(created_at desc)` · `reviews(created_at desc)` — 두 게시판 목록이 최신순 정렬이라 글이 쌓이면 필요해진다.
+- **아직 없음**: `posts(created_at desc)` — 자유게시판 목록이 최신순 정렬이라 글이 쌓이면 필요해진다. 후기는 항상 `shop_id`로 좁혀 조회하므로 `reviews(shop_id)`로 충분하다.
 
 ---
 
 ## 8. 미결정 / 확인 필요
 
-- `price_range` 표기 방식 확정(한글 등급 vs `$`/`$$`/`$$$`).
 - 샵 중복 등록 처리 규칙(`google_place_id` 일치 시 병합/안내) — PRD Open Questions와 연동.
 - ~~이미지 저장소~~ **확정**: Supabase Storage. 버킷 3개(`review-photos` · `post-photos` · `avatars`), 모두 공개 읽기. 경로는 `{버킷}/{uid}/{글 또는 후기 id}/{파일}` 이고 `image_url`에는 public URL을 넣는다.
-- `title`·`content`가 NOT NULL이지만 빈 문자열(`''`)은 막지 않는다. 앱에서 `trim()` 후 검증 중인데, DB 차원에서도 막으려면 `check (btrim(title) <> '')`를 `posts`·`reviews` 양쪽에 걸어야 한다.
-- `posts.category`가 제약 없는 자유 텍스트라 말머리 값이 흩어질 수 있다. 필터를 붙이려면 `check` 제약이나 `tags` 같은 사전 테이블이 필요하다.
+- `posts.title` · `content`가 NOT NULL이지만 빈 문자열(`''`)은 막지 않는다. 앱에서 `trim()` 후 검증 중인데, DB 차원에서도 막으려면 `check (btrim(title) <> '')`가 필요하다.
+- `updated_at`을 자동으로 갱신하는 트리거는 없다. 앱이 직접 넣어야 한다(`users` · `reviews` · `posts` · `shops` 모두 동일).
+- 스타일 태그 사전에 **스타일**(아메카지 · 걸리쉬)과 **품목**(데님)이 섞이면 필터가 이상해진다. 축을 나눌지는 태그 필터(P1) 붙일 때 정한다.

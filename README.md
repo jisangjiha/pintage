@@ -42,7 +42,7 @@ npm run dev
 
 ## 데이터베이스 마이그레이션
 
-`supabase/migrations/` 를 파일명 순서대로 실행한다. 현재 6개:
+`supabase/migrations/` 를 파일명 순서대로 실행한다. 현재 7개:
 
 | 파일 | 내용 |
 |---|---|
@@ -52,6 +52,7 @@ npm run dev
 | `20260722000003_grants.sql` | anon/authenticated 역할 GRANT |
 | `20260807000001_reviews_title_not_null.sql` | `reviews.title` 백필 후 NOT NULL |
 | `20260807000002_post_photos.sql` | `post_photos` 테이블 + `post-photos` 버킷 |
+| `20260807000003_content_model_cleanup.sql` | 후기 게시판 폐지 — `reviews.title` · `posts.category` · `shops.price_range`/`hours` 제거, `shops.updated_at` 추가 |
 
 실행 방법 (둘 중 하나):
 - **간단**: Supabase 대시보드 → **SQL Editor** → 파일 내용 붙여넣기 → **Run**
@@ -73,7 +74,7 @@ app/
   modal/login-modal.tsx  로그인 모달
   shops/new/page.tsx     샵 등록
   shops/[id]/page.tsx    샵 상세
-  board/page.tsx         게시판 (후기/자유)
+  board/page.tsx         자유게시판
   mypage/page.tsx        마이페이지
   fonts.ts, fonts/       번들 폰트 (Pretendard · Barrio · BM기랑해랑)
 components/
@@ -101,5 +102,5 @@ pintage.pen              Pencil 디자인 시안 (컴포넌트 + 데스크톱 �
 - 구글 OAuth 로그인 (Supabase Auth) + 세션 미들웨어
 - 지도 핀 렌더링 / 영역 조회 / 샵 등록(Places 자동완성)
 - 샵 상세 · 후기 작성(별점·사진) · 저장(북마크)
-- 게시판(후기/자유) · 마이페이지
+- 자유게시판 · 마이페이지
 - RLS 정책 (마이그레이션 SQL 하단 TODO 참고)
